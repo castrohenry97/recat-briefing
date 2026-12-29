@@ -92,15 +92,15 @@ const addF=async fs=>{fs=[...fs].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|pn
  $('fmsg').textContent=bad?'Una foto no se pudo abrir. Prueba con una captura de pantalla de ella.':P.length>=6?'Ya tienes 6 fotos, el máximo.':'';redo()};
 $('fotos').addEventListener('change',e=>{e.stopPropagation();addF(e.target.files);e.target.value=''});
 addEventListener('paste',e=>{const f=e.clipboardData?.files;if(f?.length){e.preventDefault();addF(f)}});
-const SEC={'Impresión que da la imagen actual':'RECAT hoy','RECAT en cinco años':'RECAT que queremos','Se ven grandes y serias':'El mercado','Símbolo':'Logo','Colores que le gustan':'Color y estilo','Marcas que le gustan':'Marcas','Dónde urge aplicarla':'Para avanzar'};
+const SEC={'Rol en RECAT':'Tú','Impresión que da la imagen actual':'RECAT hoy','RECAT en cinco años':'RECAT que queremos','Se ven grandes y serias':'El mercado','Símbolo':'Logo','Colores que le gustan':'Color y estilo','Marcas que le gustan':'Marcas','Dónde urge aplicarla':'Para avanzar'};
 const limpia=s=>s.normalize('NFC').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'').trim();
 const pdf=()=>{const d=new jspdf.jsPDF({unit:'mm',format:'letter',compress:true}),W=215.9,H=279.4,M=16,A=62,X=M+A,B=W-M-X;let y=0;
  for(const[k,s]of[['r','normal'],['b','bold']]){d.addFileToVFS(k+'.ttf',LETRAS[k]);d.addFont(k+'.ttf','Archivo',s)}
  const f=(b,z,c='#15181A')=>{d.setFont('Archivo',b?'bold':'normal');d.setFontSize(z);d.setTextColor(c)},hoja=h=>{if(y+h>H-18){d.addPage();y=18}};
- const nom=limpia($('nombre').value)||'Sin nombre',R=build().F,rol=(R.find(x=>x[0]==='Rol en RECAT')||[])[1];
+ const nom=limpia($('nombre').value)||'Sin nombre',R=build().F;
  d.setProperties({title:'Briefing RECAT - '+nom,subject:'Respuestas del briefing de marca'});
- d.setFillColor('#FF7A1A');d.rect(0,0,W,38,'F');f(1,24);d.text(d.splitTextToSize(nom,W-2*M)[0],M,19);f(0,11);d.text(d.splitTextToSize('Briefing de marca RECAT'+(rol?' · '+limpia(rol):'')+' · '+new Date().toLocaleDateString('es-GT'),W-2*M)[0],M,28);y=46;
- for(const[q,v]of R){if(['Nombre','Rol en RECAT'].includes(q))continue;if(SEC[q]){hoja(26);y+=3;f(1,14);d.text(SEC[q],M,y+3);y+=7}
+ f(1,24);const nl=d.splitTextToSize(nom,W-2*M),ex=(nl.length-1)*10;d.setFillColor('#FF7A1A');d.rect(0,0,W,38+ex,'F');nl.forEach((l,k)=>d.text(l,M,19+k*10));f(0,11);d.text('Briefing de marca RECAT · '+new Date().toLocaleDateString('es-GT'),M,28+ex);y=46+ex;
+ for(const[q,v]of R){if(q==='Nombre')continue;if(SEC[q]){hoja(26);y+=3;f(1,14);d.text(SEC[q],M,y+3);y+=7}
   const lh=5;f(1,10.5);const ql=d.splitTextToSize(q,A-6);f(0,10.5);const col=q.startsWith('Colores')&&v,rate=/^(Camino|Impresión)/.test(q)&&v;
   const vl=col?v.split(', '):d.splitTextToSize(v?limpia(q.startsWith('Carácter')?v.replace(/; /g,'\n'):v)||'(solo emojis)':'Sin respuesta',B);
   hoja(Math.max(ql.length*lh,Math.min(vl.length*(col?7:lh),60))+5);
